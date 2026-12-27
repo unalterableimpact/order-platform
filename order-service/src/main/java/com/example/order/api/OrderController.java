@@ -9,6 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 
 @RestController
 @RequestMapping("/orders")
@@ -23,11 +25,12 @@ public class OrderController {
     }
 
     @PostMapping
-    public ResponseEntity<OrderResponse> create(@Valid @RequestBody CreateOrderRequest request) {
-        Order order = new Order(request.customerId());
+    public ResponseEntity<OrderResponse> create(@Valid @RequestBody CreateOrderRequest request,
+                                                @AuthenticationPrincipal Jwt jwt) {
+        Order order = new Order(jwt.getSubject());
         for (var item : request.items()) {
             order.addItem(new OrderItem(item.productId(), item.qty(),
-                    inventory.priceOf(item.productId())));
+                    inventory.priceOf(item.productId(), jwt.getTokenValue())));
         }
         Order saved = orders.save(order);
         return ResponseEntity.created(URI.create("/orders/" + saved.getId()))
@@ -35,8 +38,9 @@ public class OrderController {
     }
 
     @GetMapping("/{id}")
-    public OrderResponse get(@PathVariable("id") UUID id) {
+    public OrderResponse get(@PathVariable("id") UUID id, @AuthenticationPrincipal Jwt jwt) {
         return orders.findWithItemsById(id)
+                .filter(o -> o.getCustomerId().equals(jwt.getSubject()))
                 .map(OrderResponse::from)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Order not found"));
     }

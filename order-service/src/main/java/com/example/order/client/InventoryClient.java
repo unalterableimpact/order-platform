@@ -18,10 +18,11 @@ public class InventoryClient {
         this.restClient = RestClient.builder().baseUrl(url).build();
     }
 
-    public BigDecimal priceOf(Long productId) {
+    public BigDecimal priceOf(Long productId, String token) {
         try {
             return restClient.get()
                     .uri("/products/{id}", productId)
+                    .headers(h -> h.setBearerAuth(token))
                     .retrieve()
                     .body(Product.class)
                     .price();
