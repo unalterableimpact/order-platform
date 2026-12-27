@@ -1,0 +1,7 @@
+{
+  "customerId": "cust-1",
+  "items": [
+    { "productId": 1, "qty": 2 },
+    { "productId": 2, "qty": 1 }
+  ]
+}
