@@ -1,18 +1,19 @@
 package com.example.order.api;
 
 import com.example.order.client.InventoryClient;
-import com.example.order.domain.*;
+import com.example.order.domain.Order;
+import com.example.order.domain.OrderItem;
+import com.example.order.domain.OrderRepository;
+import com.example.order.messaging.OrderEventPublisher;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.jwt.Jwt;
 
 @RestController
 @RequestMapping("/orders")
@@ -20,10 +21,13 @@ public class OrderController {
 
     private final OrderRepository orders;
     private final InventoryClient inventory;
+    private final OrderEventPublisher events;
 
-    public OrderController(OrderRepository orders, InventoryClient inventory) {
+    public OrderController(OrderRepository orders, InventoryClient inventory,
+                           OrderEventPublisher events) {
         this.orders = orders;
         this.inventory = inventory;
+        this.events = events;
     }
 
     @PostMapping
@@ -35,6 +39,7 @@ public class OrderController {
                     inventory.priceOf(item.productId(), jwt.getTokenValue())));
         }
         Order saved = orders.save(order);
+        events.orderCreated(saved);
         return ResponseEntity.created(URI.create("/orders/" + saved.getId()))
                 .body(OrderResponse.from(saved));
     }
