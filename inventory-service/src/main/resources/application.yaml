@@ -1,10 +1,10 @@
 server:
-  port: 8082
+  port: 8083
 spring:
   application:
-    name: inventory-service
+    name: payment-service
   datasource:
-    url: jdbc:postgresql://localhost:5432/inventory
+    url: jdbc:postgresql://localhost:5432/payments
     username: postgres
     password: dev
   jpa:
@@ -14,5 +14,5 @@ spring:
   kafka:
     bootstrap-servers: localhost:9092
     consumer:
-      group-id: inventory-service
+      group-id: payment-service
       auto-offset-reset: earliest

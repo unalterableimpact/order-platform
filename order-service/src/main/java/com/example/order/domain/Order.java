@@ -47,4 +47,19 @@ public class Order {
     public BigDecimal getTotal() { return total; }
     public Instant getCreatedAt() { return createdAt; }
     public List<OrderItem> getItems() { return items; }
+
+    private String cancelReason;
+
+    public void confirm() {
+        if (status == OrderStatus.PENDING) {
+            status = OrderStatus.CONFIRMED;
+        }
+    }
+
+    public void cancel(String reason) {
+        if (status == OrderStatus.PENDING) {
+            status = OrderStatus.CANCELLED;
+            cancelReason = reason;
+        }
+    }
 }
